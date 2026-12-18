@@ -5,8 +5,6 @@ source("E:/R/source/ggplot2_theme.R")
 
 # load data
 
-performance <- read_in_nutrition(here("data/nutrition_performance.txt")) 
-
 pcd_post <- read_in_nutrition(here("data/nutrition_pcd_post.txt"))
 
 pcd_g_post <- read_in_nutrition(here("data/nutrition_pcd_g_post.txt"))
