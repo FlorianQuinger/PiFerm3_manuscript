@@ -1,26 +1,22 @@
 # PiFerm3 manuscript analyses
 
+This repository contains the metagenomic, bioinformatic, and statistic workflow for the manuscript "Fermentation of field peas modulates the gut microbiome and increases nutrient digestibility in pigs".
+
 ## Metagenomics workflow
 
-This directory contains scripts and a helper for the metagenomic analysis. The
-stages below describe the intended workflow order; scripts in the same stage
-may be run independently when their inputs are ready.
-
-### 1. Raw data and read quality control
+### 1. Data preparation
 
 1. [`00_checksum.sh`](metagenomics/00_checksum.sh) — verifies checksums for the raw archive
-   files in `00_data/01_raw`.
-2. [`011_unzip.sh`](metagenomics/011_unzip.sh) — extracts raw `.tar` archives into
-   `00_data/01_raw_untar`.
+   files.
+2. [`011_unzip.sh`](metagenomics/011_unzip.sh) — extracts raw `.tar` archives.
 3. [`012_checksum.sh`](metagenomics/012_checksum.sh) — verifies checksums for the extracted
    sequencing files.
-4. [`013_move_reads.sh`](metagenomics/013_move_reads.sh) — renames and moves paired reads
-   using `sampleName_clientId.txt` into `00_data/01_raw_reads`.
+4. [`013_move_reads.sh`](metagenomics/013_move_reads.sh) — renames and moves paired reads.
 5. [`021_fastqc.sh`](metagenomics/021_fastqc.sh) — runs FastQC and MultiQC on the raw reads.
    This is a quality-control report and can run alongside later read
    preparation.
 
-### 2. Read preparation and host/reference filtering
+### 2. Quality control
 
 1. [`022_bbduk.sh`](metagenomics/022_bbduk.sh) — trims adapters, filters sequencing
    contaminants, quality-trims reads, and produces FastQC/MultiQC reports.
