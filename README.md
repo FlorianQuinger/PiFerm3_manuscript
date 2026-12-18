@@ -1,6 +1,8 @@
 # PiFerm3 manuscript analyses
 
-This repository contains the metagenomic, bioinformatic, and statistic workflow for the manuscript "Fermentation of field peas modulates the gut microbiome and increases nutrient digestibility in pigs".
+This repository contains the metagenomic, bioinformatic, and statistical
+workflows for the manuscript "Fermentation of field peas modulates the gut
+microbiome and increases nutrient digestibility in pigs".
 
 ## Metagenomics workflow
 
@@ -113,7 +115,7 @@ Then continue with:
   omics filtering, diversity, ordination, differential-abundance,
   enrichment, and visualization functions.
 
-### Enzyme, nutrition, and metagenomics analyses
+### Enzyme and nutrition analyses
 
 - [`36_enzyme_dry_matter.R`](statistics/36_enzyme_dry_matter.R) — combines
   enzyme measurements with dry-matter data.
@@ -158,12 +160,15 @@ Then continue with:
 
 ### Publication figures
 
-- [`96_animal_figures.R`](statistics/96_animal_figures.R) — assembles final figures from cleaned data and outputs of the
+- [`96_animal_figures.R`](statistics/96_animal_figures.R) — assembles final
+  figures from cleaned data and outputs of the
   metagenomic, metaproteomic, and metabolomic analyses.
 
 ## Metaproteomics database
 
- The structure of the database is as required by MetaLab MAG: 
-"original_db" contains the protein fasta-files of all genomes
-"eggNOG" contains the tsv-files with protein annotations created by eggNOG mapper
-"genomes-all_metadata.tsv" contains the taxonomic classification of each genome according to GTDB
+The database follows the structure required by MetaLab MAG:
+
+- `original_db/` contains the protein FASTA files for all genomes.
+- `eggNOG/` contains the TSV protein annotations created by eggNOG-mapper.
+- `genomes-all_metadata.tsv` contains the GTDB taxonomic classification for
+  each genome.
