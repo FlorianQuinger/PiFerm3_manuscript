@@ -569,36 +569,53 @@ meta_feast <- meta_feast3 %>%
   dplyr::select(SampleID = new_sampleid, Env, SourceSink, id) %>%
   column_to_rownames("SampleID")
 
-# at the MAG level
+# use protein level data
 
-taxa_il <- readRDS("clean/6_gut_taxa_long_norm_imp_intensity_filtered.RDS") %>%
+proteins_micro_il <- readRDS("clean/6_gut_proteins_long_norm_imp_intensity_filtered.RDS") %>%
+  filter(origin == "micro") %>%
   filter(sampleid %in% meta_feast3$SampleID) %>%
   left_join(meta_feast3 %>% dplyr::select(SampleID, new_sampleid), by = c("sampleid" = "SampleID")) %>%
-  dplyr::select(bin, sampleid = new_sampleid, intensity)
+  dplyr::select(proteinid, sampleid = new_sampleid, intensity)
 
-taxa_fe <- readRDS("clean/6_ferment_taxa_long_norm_imp_intensity_filtered.RDS") %>%
+proteins_micro_fe <- readRDS("clean/6_ferment_proteins_long_norm_imp_intensity_filtered.RDS") %>%
+  filter(sampleid != "409") %>%
+  filter(origin == "micro") %>%
   filter(sampleid %in% meta_feast3$SampleID) %>%
   left_join(meta_feast3 %>% dplyr::select(SampleID, new_sampleid), by = c("sampleid" = "SampleID")) %>%
-  dplyr::select(bin, sampleid = new_sampleid, intensity)
+  dplyr::select(proteinid, sampleid = new_sampleid, intensity)
 
-taxa_combined <- rbind(taxa_il, taxa_fe) %>%
+proteins_micro_combined <- rbind(proteins_micro_il, proteins_micro_fe) %>%
   pivot_wider(names_from = sampleid, values_from = intensity) %>%
-  pivot_longer(-bin, names_to = "sampleid", values_to = "intensity") %>%
+  pivot_longer(-proteinid, names_to = "sampleid", values_to = "intensity") %>%
   mutate(intensity = ifelse(is.na(intensity), 0, intensity),
          intensity = as.integer(intensity/10e1)) %>% # divide due to maximum number for integer
   pivot_wider(names_from = sampleid, values_from = intensity) %>%
-  column_to_rownames("bin") %>%
+  column_to_rownames("proteinid") %>%
   as.matrix() %>% t() # colnames are sampleids
 
-feast_out <- FEAST(C = taxa_combined, metadata = meta_feast, different_sources_flag = 1, 
-                   dir_path = getwd(), outfile = "temp/69_feast_bin_il")
+feast_out <- FEAST(C = proteins_micro_combined, metadata = meta_feast, different_sources_flag = 1, 
+                   dir_path = getwd(), outfile = "temp/69_feast_il_prot")
 
-feast_txt <- read.delim("temp/69_feast_bin_il_source_contributions_matrix.txt", header = T, row.names = 1)
+feast_txt <- read.delim("temp/69_feast_il_prot_source_contributions_matrix.txt", header = T, row.names = 1)
 
-meta_bins_source <- feast_txt %>%
+meta_prot_source <- feast_txt %>%
   as_tibble(rownames = "sampleid") %>% 
   pivot_longer(-c(sampleid, Unknown), names_to = "x", values_to = "ferment") %>%
   filter(!is.na(ferment)) %>%
   mutate(sampleid = str_extract(sampleid, "[0-9]{3}")) %>%
   dplyr::select(-x)
+
+source_prot_st <- meta_prot_source %>%
+  left_join(dplyr::select(meta, sampleid, diet, animal, period, sampling_time), by = "sampleid") %>%
+
+ggplot(source_prot_st, aes(x = sampling_time, y = ferment)) +
+  geom_point(size = 3, aes(color = diet)) +
+  geom_smooth() +
+  scale_x_continuous(limits = c(0.5,3.5)) +
+  scale_color_manual(values = colors)
+
+rbind(add_column(source_st, origin = "taxa"), add_column(source_prot_st, origin = "protein")) %>%
+  ggplot(aes(x = origin, y = ferment)) +
+  geom_boxplot() +
+  geom_quasirandom()
 
